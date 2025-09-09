@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday My Love!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff8fa3;
+            --accent: #9d4edd;
+            --light: #ffccd5;
+            --dark: #2b2d42;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            opacity: 0.1;
+            filter: blur(40px);
+            z-index: 0;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+        
+        .birthday-text {
+            font-size: 2.2rem;
+            color: var(--secondary);
+            margin-bottom: 25px;
+            font-weight: 300;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .birthday-text::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 3px;
+        }
+        
+        .message-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 2;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .message-container.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .message {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .message p {
+            margin-bottom: 20px;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 1.2s ease-in-out;
+        }
+        
+        .gallery.revealed {
+            max-height: 500px;
+        }
+        
+        /* Flip Card Styles */
+        .flip-card {
+            height: 200px;
+            perspective: 1000px;
+            border-radius: 16px;
+            transform: scale(0.95);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        .flip-card.visible {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .flip-card-front {
+            background: linear-gradient(135deg, rgba(255, 214, 224, 0.1), rgba(255, 204, 208, 0.15));
+            color: var(--primary);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .flip-card-back {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.2), rgba(199, 125, 255, 0.25));
+            color: white;
+            transform: rotateY(180deg);
+            overflow: hidden;
+        }
+        
+        .flip-card-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .flip-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .flip-text {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .memories {
+            background: rgba(249, 240, 255, 0.1);
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(30px);
+            opacity: 0;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .memories.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .memories h2 {
+            text-align: center;
+            color: var(--accent);
+            margin-bottom: 25px;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .memories h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, var(--accent), #c77dff);
+            border-radius: 3px;
+        }
+        
+        .memory-list {
+            list-style: none;
+        }
+        
+        .memory-list li {
+            padding: 15px 0;
+            border-bottom: 1px dashed rgba(224, 198, 245, 0.3);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            color: rgba(255, 255, 255, 0.85);
+        }
+        
+        .memory-list li:hover {
+            transform: translateX(10px);
+            color: #fff;
+        }
+        
+        .memory-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .memory-list i {
+            color: var(--accent);
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .wish {
+            text-align: center;
+            padding: 35px;
+            background: linear-gradient(135deg, rgba(255, 214, 224, 0.1), rgba(255, 204, 213, 0.15));
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(30px);
+            opacity: 0;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .wish.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .wish h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .wish h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary), #ff8fa3);
+            border-radius: 3px;
+        }
+        
+        .wish p {
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+        
+        .reveal-button {
+            display: block;
+            width: 220px;
+            margin: 40px auto;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            text-align: center;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(255, 77, 109, 0.4);
+            transition: var(--transition);
+            transform: translateY(30px);
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .reveal-button.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .reveal-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(255, 77, 109, 0.5);
+        }
+        
+        .reveal-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+        
+        .reveal-button:hover::before {
+            left: 100%;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+        
+        footer.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: var(--primary);
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .music-player button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .music-player button:hover {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        .music-title {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .volume-control {
+            width: 80px;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+        
+        .volume-control::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        @keyframes fall {
+            from { 
+                transform: translateY(-100px) rotate(0deg); 
+                opacity: 1;
+            }
+            to { 
+                transform: translateY(100vh) rotate(360deg); 
+                opacity: 0;
+            }
+        }
+        
+        .floating {
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 3rem;
+            }
+            
+            .birthday-text {
+                font-size: 1.8rem;
+            }
+            
+            .container {
+                padding: 25px;
+            }
+            
+            .message-container, .memories, .wish {
+                padding: 25px;
+            }
+            
+            .music-player {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                border-radius: 15px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating hearts container -->
+    <div class="floating-hearts" id="hearts-container"></div>
+    
+    <!-- Music player -->
+    <div class="music-player">
+        <button id="play-pause"><i class="fas fa-pause"></i></button>
+        <div class="music-title">Birthday Song - Happy Mood</div>
+        <input type="range" class="volume-control" id="volume" min="0" max="1" step="0.1" value="0.7">
+    </div>
+    
+    <!-- Audio element -->
+    <audio id="bgm" loop>
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+    
+    <div class="container" id="main-container">
+        <div class="floating-element" style="width: 400px; height: 400px; top: -200px; right: -200px;"></div>
+        <div class="floating-element" style="width: 300px; height: 300px; bottom: -150px; left: -150px;"></div>
+        
+        <header>
+            <h1>My Dearest Love</h1>
+            <div class="birthday-text floating">Happy Birthday!</div>
+        </header>
+        
+        <div class="message-container" id="message">
+            <div class="message">
+                <p>On this special day, I want to remind you how incredibly loved you are. Your smile brightens my darkest days, your laughter is my favorite melody, and your love is the greatest gift I've ever received.</p>
+                
+                <p>You are the most beautiful person I know, inside and out. Your kindness, intelligence, and passion inspire me every day. I feel so lucky to have you in my life.</p>
+                
+                <p>Today is all about celebrating you - the amazing, wonderful, and extraordinary person that you are. May your day be filled with joy, laughter, and all the things that make you happy.</p>
+            </div>
+        </div>
+        
+        <button class="reveal-button" id="reveal-button">Reveal Your Gift</button>
+        
+        <div class="gallery" id="gallery">
+            <!-- Flip Cards -->
+            <div class="flip-card" id="flip-card-1">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="flip-icon"><i class="fas fa-heart"></i></div>
+                        <div class="flip-text">Click to reveal a memory</div>
+                    </div>
+                    <div class="flip-card-back">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80" alt="Beautiful memory">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flip-card" id="flip-card-2">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="flip-icon"><i class="fas fa-birthday-cake"></i></div>
+                        <div class="flip-text">Click to reveal a memory</div>
+                    </div>
+                    <div class="flip-card-back">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80" alt="Beautiful memory">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flip-card" id="flip-card-3">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="flip-icon"><i class="fas fa-gift"></i></div>
+                        <div class="flip-text">Click to reveal a memory</div>
+                    </div>
+                    <div class="flip-card-back">
+                        <img src="https://images.unsplash.com/photo-1519764622345-23439dd774f7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80" alt="Beautiful memory">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flip-card" id="flip-card-4">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="flip-icon"><i class="fas fa-kiss-wink-heart"></i></div>
+                        <div class="flip-text">Click to reveal a memory</div>
+                    </div>
+                    <div class="flip-card-back">
+                        <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80" alt="Beautiful memory">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="memories" id="memories">
+            <h2>Special Memories</h2>
+            <ul class="memory-list">
+                <li><i class="fas fa-star"></i> The first time we met</li>
+                <li><i class="fas fa-star"></i> Our first date night</li>
+                <li><i class="fas fa-star"></i> That surprise you did for me</li>
+                <li><i class="fas fa-star"></i> Our weekend getaways</li>
+                <li><i class="fas fa-star"></i> Every laugh we've shared</li>
+            </ul>
+        </div>
+        
+        <div class="wish" id="wish">
+            <h2>My Birthday Wish For You</h2>
+            <p>I wish you a year filled with happiness, success, and beautiful moments. May all your dreams come true, and may our love continue to grow with each passing day.</p>
+        </div>
+    </div>
+    
+    <footer id="footer">
+        Made with <i class="fas fa-heart" style="color: var(--primary);"></i> for you on your special day
+    </footer>
+
+    <script>
+        // Create falling hearts
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts-container');
+            const colors = ['#ff4d6d', '#ff8fa3', '#ffb3c1', '#ffccd5', '#9d4edd', '#c77dff'];
+            
+            for (let i = 0; i < 30; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '<i class="fas fa-heart"></i>';
+                heart.classList.add('heart');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animation = `fall ${(Math.random() * 10 + 8)}s linear infinite`;
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                heartsContainer.appendChild(heart);
+            }
+        }
+        
+        // Add floating hearts on click
+        document.addEventListener('click', function(e) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '<i class="fas fa-heart"></i>';
+            heart.classList.add('heart');
+            heart.style.left = e.pageX - 10 + 'px';
+            heart.style.top = e.pageY - 10 + 'px';
+            heart.style.color = '#ff4d6d';
+            heart.style.fontSize = '24px';
+            heart.style.animation = 'none';
+            
+            document.body.appendChild(heart);
+            
+            // Animate the heart
+            setTimeout(() => {
+                heart.style.transition = 'all 1.5s ease-out';
+                heart.style.transform = `translate(${Math.random() * 100 - 50}px, -100px)`;
+                heart.style.opacity = '0';
+            }, 10);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 1500);
+        });
+        
+        // Scroll animation with Intersection Observer
+        function initScrollAnimation() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe elements
+            const elementsToAnimate = [
+                document.getElementById('main-container'),
+                document.getElementById('message'),
+                document.getElementById('memories'),
+                document.getElementById('wish'),
+                document.getElementById('reveal-button'),
+                document.getElementById('footer'),
+                document.getElementById('flip-card-1'),
+                document.getElementById('flip-card-2'),
+                document.getElementById('flip-card-3'),
+                document.getElementById('flip-card-4')
+            ];
+            
+            elementsToAnimate.forEach(el => {
+                if (el) observer.observe(el);
+            });
+        }
+        
+        // Flip card functionality
+        function initFlipCards() {
+            const flipCards = document.querySelectorAll('.flip-card');
+            
+            flipCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.classList.toggle('flipped');
+                });
+            });
+        }
+        
+        // Reveal gift functionality
+        function initRevealButton() {
+            const revealButton = document.getElementById('reveal-button');
+            const gallery = document.getElementById('gallery');
+            
+            revealButton.addEventListener('click', function() {
+                // Hide the reveal button
+                this.style.display = 'none';
+                
+                // Reveal the gallery with flip cards
+                gallery.classList.add('revealed');
+                
+                // Animate the flip cards in sequence
+                const flipCards = document.querySelectorAll('.flip-card');
+                flipCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('visible');
+                    }, 300 * index);
+                });
+                
+                // Scroll to the gallery
+                gallery.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        }
+        
+        // Music player functionality
+        function initMusicPlayer() {
+            const audio = document.getElementById('bgm');
+            const playPauseBtn = document.getElementById('play-pause');
+            const volumeControl = document.getElementById('volume');
+            
+            // Try to play music automatically (with user interaction)
+            document.addEventListener('click', function() {
+                if (audio.paused) {
+                    audio.play().catch(e => console.log('Auto-play prevented:', e));
+                }
+            }, { once: true });
+            
+            // Play/Pause functionality
+            playPauseBtn.addEventListener('click', function() {
+                if (audio.paused) {
+                    audio.play();
+                    playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    audio.pause();
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+            
+            // Volume control
+            volumeControl.addEventListener('input', function() {
+                audio.volume = this.value;
+            });
+            
+            // Set initial volume
+            audio.volume = volumeControl.value;
+        }
+        
+        // Initialize the page
+        window.onload = function() {
+            createHearts();
+            initScrollAnimation();
+            initFlipCards();
+            initRevealButton();
+            initMusicPlayer();
+            
+            // Animate main container on load
+            setTimeout(() => {
+                document.getElementById('main-container').classList.add('visible');
+            }, 300);
+        };
+    </script>
+</body>
+</html>
